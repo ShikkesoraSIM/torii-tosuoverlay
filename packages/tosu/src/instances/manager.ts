@@ -17,6 +17,7 @@ import type { AbstractInstance } from '@/instances';
 
 import { LazerInstance } from './lazerInstance';
 import { OsuInstance } from './osuInstance';
+import { ToriiInstance } from './toriiInstance';
 
 export class InstanceManager {
     platformType: Platform;
@@ -150,6 +151,46 @@ export class InstanceManager {
                         cmd: 'add',
                         pid: processId
                     });
+                }
+            }
+
+            if (process.platform === 'win32') {
+                const toriiProcesses = Process.findProcesses([
+                    'torii.exe',
+                    'osu-torii.exe'
+                ]);
+
+                for (const processId of toriiProcesses || []) {
+                    if (processId in this.osuInstances) {
+                        continue;
+                    }
+
+                    const processHandle = Process.openProcess(processId);
+                    const isProcessExist =
+                        Process.isProcessExist(processHandle);
+                    Process.closeHandle(processHandle);
+                    if (!isProcessExist) {
+                        continue;
+                    }
+
+                    const toriiInstance = new ToriiInstance(processId);
+                    toriiInstance.emitter.on(
+                        'onDestroy',
+                        this.onProcessDestroy.bind(this)
+                    );
+
+                    this.osuInstances[processId] = toriiInstance;
+                    if (!toriiInstance.start()) {
+                        this.onProcessDestroy(processId);
+                        continue;
+                    }
+
+                    if (this.overlayProcess) {
+                        this.overlayProcess.send({
+                            cmd: 'add',
+                            pid: processId
+                        });
+                    }
                 }
             }
         } catch (exc) {

@@ -6,11 +6,9 @@ import {
     configInitialization,
     context,
     getProgramPath,
-    isRealBoolean,
     wLogger
 } from '@tosu/common';
 import { Server } from '@tosu/server';
-import { autoUpdater, checkUpdates } from '@tosu/updater';
 import { Process } from 'tsprocess';
 
 import { InstanceManager } from '@/instances/manager';
@@ -19,12 +17,12 @@ import { InstanceManager } from '@/instances/manager';
 import { version as currentVersion } from './_version.js';
 
 if (process.platform === 'win32') {
-    process.title = 'tosu - memory reader for osu!';
+    process.title = 'tosu (Torii edition)';
 }
 
 (async () => {
     context.currentVersion = currentVersion;
-    wLogger.info(`Starting %tosu%`);
+    wLogger.info(`Starting %tosu% (Torii edition)`);
 
     Process.disablePowerThrottling();
 
@@ -33,21 +31,10 @@ if (process.platform === 'win32') {
 
     await configInitialization();
 
-    const { update, onedrive: onedriveBypass } = argumentsParser(process.argv);
+    const { onedrive: onedriveBypass } = argumentsParser(process.argv);
 
-    const isDev = process.env.NODE_ENV === 'development';
-    const isUpdate = isRealBoolean(update)
-        ? update
-        : config.enableAutoUpdate === true;
-    if (isDev) {
-        context.updateVersion = currentVersion;
-    } else {
-        if (isUpdate) {
-            await autoUpdater('startup');
-        } else {
-            await checkUpdates('startup');
-        }
-    }
+    // Disable upstream tosuapp/tosu auto-updater so this Torii-native fork is never overwritten.
+    context.updateVersion = currentVersion;
 
     if (process.platform === 'win32') {
         const currentPath = getProgramPath();
@@ -73,7 +60,7 @@ if (process.platform === 'win32') {
 
     cleanupLogs();
 
-    wLogger.info('Searching for %osu!% process...');
+    wLogger.info('Searching for Torii / game process...');
 
     httpServer.start();
     instanceManager.runWatcher();

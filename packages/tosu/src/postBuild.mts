@@ -37,8 +37,8 @@ async function windowsPostBuild(output: string) {
     vi.setStringValues(
         { lang: 1033, codepage: 1200 },
         {
-            ProductName: 'tosu',
-            FileDescription: 'tosu - memory reader for osu!',
+            ProductName: 'tosu (Torii edition)',
+            FileDescription: 'tosu (Torii edition) - local overlay host',
             CompanyName: author,
             LegalCopyright: `Copyright (C) ${new Date().getFullYear()} ${author}`
         }
